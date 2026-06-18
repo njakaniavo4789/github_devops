@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git - Présentation Immersive</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a28;
+            --text: #e0e0e8;
+            --text-secondary: #a0a0b8;
+            --accent: #f05033;
+            --accent2: #f14e32;
+            --accent-glow: #ff6b4a;
+            --blue: #58a6ff;
+            --green: #3fb950;
+            --purple: #bc8cff;
+            --yellow: #d2991d;
+            --orange: #f0883e;
+            --cyan: #39d2c0;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #2a2a3a #0a0a0f;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a3a;
+            border-radius: 3px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== CANVAS PARTICULES ========== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        /* ========== NAVIGATION ========== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            transition: var(--transition);
+            padding: 0 2rem;
+        }
+        .nav.scrolled {
+            background: rgba(10, 10, 15, 0.92);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .nav-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+        .nav-logo .git-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fff;
+            position: relative;
+            box-shadow: 0 0 25px rgba(240, 80, 51, 0.4);
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            position: relative;
+            padding: 0.3rem 0;
+            letter-spacing: 0.01em;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-glow);
+            border-radius: 2px;
+            transition: width var(--transition);
+        }
+        .nav-links a:hover {
+            color: #fff;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* ========== SECTIONS ========== */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 100px 2rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .section-inner {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            text-align: center;
+            padding-top: 140px;
+            padding-bottom: 120px;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(240, 80, 51, 0.12);
+            border: 1px solid rgba(240, 80, 51, 0.3);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-glow);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+            letter-spacing: 0.03em;
+        }
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-glow);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 74, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(255, 107, 74, 0);
+            }
+        }
+        .hero h1 {
+            font-size: clamp(3rem, 7vw, 6rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin-bottom: 1.2rem;
+            animation: fadeInUp 0.8s ease-out 0.15s both;
+            background: linear-gradient(135deg, #fff 0%, #c0c0d0 40%, #f0883e 70%, #f05033 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 2.5rem;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.45s both;
+        }
+        .btn {
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition);
+            border: none;
+            letter-spacing: 0.02em;
+            font-family: var(--font-sans);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(240, 80, 51, 0.35);
+        }
+        .btn-primary:hover {
+            background: #ff5c3a;
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(240, 80, 51, 0.5);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+        .btn-outline:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== TERMINAL ========== */
+        .terminal-section {
+            padding-top: 60px;
+            padding-bottom: 100px;
+        }
+        .terminal-wrapper {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 850px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out 0.5s both;
+        }
+        .terminal-header {
+            background: #1c1c28;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .terminal-dot.red {
+            background: #ff5f56;
+        }
+        .terminal-dot.yellow {
+            background: #ffbd2e;
+        }
+        .terminal-dot.green {
+            background: #27c93f;
+        }
+        .terminal-title {
+            margin-left: 10px;
+            color: #888;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+        .terminal-body {
+            padding: 20px 24px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.8;
+            background: #0d0d16;
+            min-height: 300px;
+            color: #c0c0d0;
+            position: relative;
+        }
+        .terminal-body .line {
+            display: flex;
+            gap: 8px;
+            align-items: baseline;
+            opacity: 0;
+            animation: typeIn 0.15s ease-out forwards;
+        }
+        .terminal-body .line:nth-child(1) {
+            animation-delay: 0.6s;
+        }
+        .terminal-body .line:nth-child(2) {
+            animation-delay: 0.9s;
+        }
+        .terminal-body .line:nth-child(3) {
+            animation-delay: 1.2s;
+        }
+        .terminal-body .line:nth-child(4) {
+            animation-delay: 1.5s;
+        }
+        .terminal-body .line:nth-child(5) {
+            animation-delay: 1.8s;
+        }
+        .terminal-body .line:nth-child(6) {
+            animation-delay: 2.1s;
+        }
+        .terminal-body .line:nth-child(7) {
+            animation-delay: 2.4s;
+        }
+        @keyframes typeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .prompt {
+            color: var(--green);
+            font-weight: 600;
+            user-select: none;
+        }
+        .cmd {
+            color: #fff;
+            font-weight: 500;
+        }
+        .output {
+            color: #8899aa;
+            margin-left: 0;
+        }
+        .highlight-git {
+            color: var(--accent-glow);
+            font-weight: 600;
+        }
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #fff;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* ========== COMMANDES CARDS ========== */
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .section-title h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(135deg, #fff, #c8c8d8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-title p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: default;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+        .card:hover::before {
+            opacity: 1;
+        }
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        .card h3 {
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.01em;
+        }
+        .card .card-cmd {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent-glow);
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            background: rgba(240, 80, 51, 0.08);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ========== WORKFLOW TIMELINE ========== */
+        .timeline {
+            position: relative;
+            padding-left: 50px;
+            margin-top: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--accent), var(--purple), var(--blue), var(--green));
+            border-radius: 3px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2.5rem;
+            padding: 20px 24px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+        .timeline-item:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(6px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -42px;
+            top: 28px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 3px solid var(--timeline-color, var(--accent));
+            box-shadow: 0 0 15px var(--timeline-glow, rgba(240, 80, 51, 0.5));
+            z-index: 2;
+        }
+        .timeline-item .step-num {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--timeline-color, var(--accent));
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.3rem;
+        }
+        .timeline-item h3 {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 0.3rem;
+        }
+        .timeline-item .cmd-inline {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 0.5rem;
+            color: #ccc;
+        }
+
+        /* ========== BRANCHES VISUAL ========== */
+        .branches-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            flex-wrap: wrap;
+            padding: 2rem 0;
+            position: relative;
+        }
+        .branch-node {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #fff;
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        .branch-node:hover {
+            transform: scale(1.2);
+            z-index: 5;
+        }
+        .branch-connector {
+            width: 60px;
+            height: 3px;
+            border-radius: 3px;
+            position: relative;
+            z-index: 1;
+        }
+        .branch-label {
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #ccc;
+            white-space: nowrap;
+            font-family: var(--font-mono);
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .section {
+                padding: 60px 1rem;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .timeline {
+                padding-left: 35px;
+            }
+            .timeline-item::before {
+                left: -27px;
+                width: 12px;
+                height: 12px;
+            }
+            .timeline::before {
+                left: 12px;
+            }
+            .terminal-body {
+                font-size: 0.7rem;
+                padding: 14px 12px;
+            }
+            .branches-visual {
+                gap: 0;
+                transform: scale(0.7);
+            }
+            .branch-connector {
+                width: 30px;
+            }
+            .branch-node {
+                width: 40px;
+                height: 40px;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas pour les particules -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <div class="git-icon">ᯅ</div>
+                Git
+            </a>
+            <ul class="nav-links">
+                <li><a href="#hero">Accueil</a></li>
+                <li><a href="#commandes">Commandes</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#branches">Branches</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Section Hero -->
+    <section class="section hero" id="hero">
+        <div class="section-inner">
+            <div class="hero-badge">
+                <span class="dot"></span> Système de contrôle de version décentralisé
+            </div>
+            <h1>Maîtrisez Git</h1>
+            <p>
+                Le système de gestion de versions le plus populaire au monde.
+                Collaborez, versionnez, et déployez votre code avec confiance.
+            </p>
+            <div class="hero-cta">
+                <a href="#commandes" class="btn btn-primary">⚡ Explorer les commandes</a>
+                <a href="#workflow" class="btn btn-outline">📖 Voir le workflow</a>
+            </div>
+
+            <!-- Terminal interactif -->
+            <div class="terminal-section">
+                <div class="terminal-wrapper">
+                    <div class="terminal-header">
+                        <span class="terminal-dot red"></span>
+                        <span class="terminal-dot yellow"></span>
+                        <span class="terminal-dot green"></span>
+                        <span class="terminal-title">terminal — git demo</span>
+                    </div>
+                    <div class="terminal-body" id="terminal-body">
+                        <div class="line"><span class="prompt">~/projet $</span> <span class="cmd">git init</span></div>
+                        <div class="line output">Initialized empty Git repository in ~/projet/.git/</div>
+                        <div class="line"><span class="prompt">~/projet (main) $</span> <span class="cmd">git add .</span></div>
+                        <div class="line"><span class="prompt">~/projet (main) $</span> <span class="cmd">git commit -m <span class="highlight-git">"Premier commit"</span></span></div>
+                        <div class="line output">[main 8f3a2b1] Premier commit — 3 files changed, 127 insertions(+)</div>
+                        <div class="line"><span class="prompt">~/projet (main) $</span> <span class="cmd">git push origin main</span></div>
+                        <div class="line output">Enumerating objects: 5, done. ✓<span class="cursor-blink"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Commandes -->
+    <section class="section" id="commandes">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Commandes Essentielles</h2>
+                <p>Les commandes Git que vous utiliserez au quotidien.</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card" style="--card-accent: #f05033;">
+                    <div class="card-icon" style="background:rgba(240,80,51,0.15);color:#f05033;">📥</div>
+                    <h3>Cloner un dépôt</h3>
+                    <div class="card-cmd">git clone &lt;url&gt;</div>
+                    <p>Récupère une copie complète d'un dépôt distant sur votre machine locale.</p>
+                </div>
+                <div class="card" style="--card-accent: #58a6ff;">
+                    <div class="card-icon" style="background:rgba(88,166,255,0.15);color:#58a6ff;">📌</div>
+                    <h3>Ajouter des fichiers</h3>
+                    <div class="card-cmd">git add .</div>
+                    <p>Place les modifications dans la zone d'index (staging) avant le commit.</p>
+                </div>
+                <div class="card" style="--card-accent: #3fb950;">
+                    <div class="card-icon" style="background:rgba(63,185,80,0.15);color:#3fb950;">💾</div>
+                    <h3>Sauvegarder (commit)</h3>
+                    <div class="card-cmd">git commit -m "message"</div>
+                    <p>Enregistre définitivement les modifications dans l'historique du dépôt.</p>
+                </div>
+                <div class="card" style="--card-accent: #bc8cff;">
+                    <div class="card-icon" style="background:rgba(188,140,255,0.15);color:#bc8cff;">🚀</div>
+                    <h3>Pousser (push)</h3>
+                    <div class="card-cmd">git push origin main</div>
+                    <p>Envoie vos commits locaux vers le dépôt distant (GitHub, GitLab...).</p>
+                </div>
+                <div class="card" style="--card-accent: #d2991d;">
+                    <div class="card-icon" style="background:rgba(210,153,29,0.15);color:#d2991d;">🔄</div>
+                    <h3>Récupérer (pull)</h3>
+                    <div class="card-cmd">git pull</div>
+                    <p>Récupère et fusionne les modifications depuis le dépôt distant.</p>
+                </div>
+                <div class="card" style="--card-accent: #39d2c0;">
+                    <div class="card-icon" style="background:rgba(57,210,192,0.15);color:#39d2c0;">📋</div>
+                    <h3>Voir le statut</h3>
+                    <div class="card-cmd">git status</div>
+                    <p>Affiche l'état actuel du dépôt : fichiers modifiés, ajoutés, ou en attente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Workflow -->
+    <section class="section" id="workflow">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Le Workflow Git</h2>
+                <p>Comprendre le cycle de vie de vos modifications.</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item" style="--timeline-color:#f05033;--timeline-glow:rgba(240,80,51,0.4);">
+                    <div class="step-num">Étape 1</div>
+                    <h3>Modifier les fichiers</h3>
+                    <p>Vous travaillez dans votre répertoire de travail (working directory).</p>
+                    <span class="cmd-inline">fichiers modifiés → état "modified"</span>
+                </div>
+                <div class="timeline-item" style="--timeline-color:#d2991d;--timeline-glow:rgba(210,153,29,0.4);">
+                    <div class="step-num">Étape 2</div>
+                    <h3>Ajouter à l'index (staging)</h3>
+                    <p>Vous sélectionnez les modifications à inclure dans le prochain commit.</p>
+                    <span class="cmd-inline">git add → état "staged"</span>
+                </div>
+                <div class="timeline-item" style="--timeline-color:#3fb950;--timeline-glow:rgba(63,185,80,0.4);">
+                    <div class="step-num">Étape 3</div>
+                    <h3>Créer un commit</h3>
+                    <p>Vous figez l'état de l'index dans l'historique avec un message descriptif.</p>
+                    <span class="cmd-inline">git commit -m "description"</span>
+                </div>
+                <div class="timeline-item" style="--timeline-color:#58a6ff;--timeline-glow:rgba(88,166,255,0.4);">
+                    <div class="step-num">Étape 4</div>
+                    <h3>Pousser vers le distant</h3>
+                    <p>Vous synchronisez vos commits locaux avec le dépôt partagé.</p>
+                    <span class="cmd-inline">git push origin main</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Branches -->
+    <section class="section" id="branches">
+        <div class="section-inner">
+            <div class="section-title">
+                <h2>Les Branches</h2>
+                <p>Isolez vos développements sans affecter le code principal.</p>
+            </div>
+            <div class="branches-visual" id="branches-visual">
+                <!-- Rempli dynamiquement par JS -->
+            </div>
+            <p style="text-align:center;color:var(--text-secondary);margin-top:1rem;font-size:0.9rem;">
+                <span class="cmd-inline">git branch feature/nouvelle-fonction</span> &nbsp;→&nbsp;
+                <span class="cmd-inline">git checkout feature/nouvelle-fonction</span> &nbsp;→&nbsp;
+                <span class="cmd-inline">git merge feature/nouvelle-fonction</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Git — Distributed version control system · Présentation immersive © 2024</p>
+    </footer>
+
+    <script>
+        // ========== CANVAS PARTICULES (connexions style graphe Git) ==========
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 80;
+        const connectionDist = 130;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.size = Math.random() * 2.5 + 1;
+                this.speedY = Math.random() * 0.4 + 0.15;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.6 + 0.2;
+                this.hue = Math.random() < 0.3 ?
+                    (Math.random() < 0.5 ? 10 : 210) // accent orange ou bleu
+                    :
+                    Math.random() * 360;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y > canvas.height + 20) {
+                    this.reset();
+                    this.y = -20;
+                }
+                if (this.x < -20) this.x = canvas.width + 20;
+                if (this.x > canvas.width + 20) this.x = -20;
+            }
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 60%, 60%, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update & draw particles
+            particles.forEach(p => {
+                p.update();
+                p.draw(ctx);
+            });
+
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < connectionDist) {
+                        const alpha = (1 - dist / connectionDist) * 0.35;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(180,180,200,${alpha})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ========== NAV SCROLL EFFECT ==========
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // ========== BRANCHES VISUAL ==========
+        const branchesContainer = document.getElementById('branches-visual');
+        const branchData = [
+            { label: 'main', color: '#3fb950', glow: 'rgba(63,185,80,0.6)' },
+            { label: 'dev', color: '#58a6ff', glow: 'rgba(88,166,255,0.6)' },
+            { label: 'feature/xyz', color: '#bc8cff', glow: 'rgba(188,140,255,0.6)' },
+            { label: 'hotfix', color: '#f05033', glow: 'rgba(240,80,51,0.6)' },
+            { label: 'release', color: '#d2991d', glow: 'rgba(210,153,29,0.6)' },
+        ];
+
+        function buildBranches() {
+            branchesContainer.innerHTML = '';
+            branchData.forEach((branch, index) => {
+                // Node
+                const node = document.createElement('div');
+                node.className = 'branch-node';
+                node.style.background = branch.color;
+                node.style.boxShadow = `0 0 30px ${branch.glow}, 0 8px 25px rgba(0,0,0,0.5)`;
+                node.textContent = branch.label.substring(0, 3);
+                node.title = branch.label;
+
+                const label = document.createElement('span');
+                label.className = 'branch-label';
+                label.textContent = branch.label;
+
+                node.style.position = 'relative';
+                node.appendChild(label);
+
+                branchesContainer.appendChild(node);
+
+                // Connector (sauf après le dernier)
+                if (index < branchData.length - 1) {
+                    const connector = document.createElement('div');
+                    connector.className = 'branch-connector';
+                    connector.style.background = `linear-gradient(90deg, ${branch.color}, ${branchData[index+1].color})`;
+                    branchesContainer.appendChild(connector);
+                }
+            });
+        }
+        buildBranches();
+
+        // ========== SCROLL REVEAL (simple) ==========
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card, .timeline-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(40px)';
+            el.style.transition = 'opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)';
+            observer.observe(el);
+        });
+
+        // Révélation initiale pour les éléments visibles
+        setTimeout(() => {
+            document.querySelectorAll('.card, .timeline-item').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        }, 300);
+
+        // ========== TERMINAL INTERACTIF : taper une commande au clic ==========
+        const terminalBody = document.getElementById('terminal-body');
+        let terminalClicked = false;
+        terminalBody.style.cursor = 'pointer';
+        terminalBody.title = 'Cliquez pour simuler une commande';
+
+        const extraCommands = [
+            { prompt: '~/projet (main) $', cmd: 'git log --oneline', output: '8f3a2b1 Premier commit\n3d7e9c0 Ajout du README\nf1a4b2d Correction bug #42' },
+            { prompt: '~/projet (main) $', cmd: 'git branch -a', output: '* main\n  dev\n  feature/auth\n  remotes/origin/main' },
+            { prompt: '~/projet (main) $', cmd: 'git diff HEAD~1', output: 'diff --git a/src/app.js b/src/app.js\n+ const feature = new AwesomeFeature();\n- // ancien code supprimé' },
+        ];
+        let cmdIndex = 0;
+
+        terminalBody.addEventListener('click', () => {
+            if (cmdIndex >= extraCommands.length) cmdIndex = 0;
+            const cmd = extraCommands[cmdIndex];
+            const cursorEl = terminalBody.querySelector('.cursor-blink');
+            if (cursorEl) cursorEl.remove();
+
+            const line1 = document.createElement('div');
+            line1.className = 'line';
+            line1.style.opacity = '1';
+            line1.innerHTML =
+                `<span class="prompt">${cmd.prompt}</span> <span class="cmd">${cmd.cmd}</span>`;
+
+            const line2 = document.createElement('div');
+            line2.className = 'line output';
+            line2.style.opacity = '1';
+            line2.style.whiteSpace = 'pre-wrap';
+            line2.textContent = cmd.output;
+
+            const newCursor = document.createElement('span');
+            newCursor.className = 'cursor-blink';
+            line2.appendChild(newCursor);
+
+            terminalBody.appendChild(line1);
+            terminalBody.appendChild(line2);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+            cmdIndex++;
+
+            // Limiter le nombre de lignes
+            const lines = terminalBody.querySelectorAll('.line');
+            if (lines.length > 20) {
+                for (let i = 0; i < 3; i++) {
+                    if (lines[i]) lines[i].remove();
+                }
+            }
+        });
+
+        console.log('🐙 Git Presentation Immersive — Prête !');
+        console.log('Cliquez sur le terminal pour simuler des commandes Git supplémentaires.');
+        console.log('Explorez les sections : commandes, workflow, branches.');
+    </script>
+</body>
+</html>
